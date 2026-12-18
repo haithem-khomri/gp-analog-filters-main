@@ -6,7 +6,7 @@ Two masks (see gpfilter.config):
 
 Usage:
   python run_heritage.py --no-show
-  python run_heritage.py --no-show --seed 42 --generations 100
+  python run_heritage.py --no-show --seed 42 --seeds 4 --generations 80
   python run_heritage.py --no-show --wav path/to/public-domain.wav
 """
 import argparse

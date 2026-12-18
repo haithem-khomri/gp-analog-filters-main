@@ -1,5 +1,8 @@
 """Statistics and figures from results/experiments.csv.
 
+The Mann-Whitney and Fisher tests are computed here, so the script does not
+import SciPy (that import hangs on some Windows installs).
+
 Comparisons are made against the first configuration (the reference):
   * Mann-Whitney U test on the node counts (two-sided), raw and Bonferroni-corrected;
   * Vargha-Delaney A12 = Pr[reference has more nodes than the configuration]
@@ -10,11 +13,12 @@ Usage:  python analyse_results.py [--no-show]
 """
 import argparse
 import csv
+import math
 import os
+from collections import Counter
 
 import matplotlib.pyplot as plt
 import numpy as np
-from scipy.stats import fisher_exact, mannwhitneyu
 
 FOLDER = "results"            # overridden by --folder
 
@@ -47,11 +51,71 @@ def a12(reference, other):
                  + 0.5 * (reference[:, None] == other[None, :]).mean())
 
 
+def _rankdata(values):
+    """Average ranks, 1-based, stable on ties."""
+    values = np.asarray(values, dtype=float)
+    order = np.argsort(values, kind="mergesort")
+    ranks = np.empty(len(values), dtype=float)
+    start = 0
+    while start < len(values):
+        stop = start
+        while stop + 1 < len(values) and values[order[stop + 1]] == values[order[start]]:
+            stop += 1
+        ranks[order[start:stop + 1]] = (start + stop) / 2 + 1
+        start = stop + 1
+    return ranks
+
+
+def _norm_sf(z):
+    """Upper tail of the standard normal, 1 - Phi(z)."""
+    return 0.5 * math.erfc(z / math.sqrt(2))
+
+
+def mannwhitneyu_pvalue(reference, other):
+    """Two-sided Mann-Whitney p-value with the usual continuity correction.
+
+    This is the asymptotic test SciPy uses once both samples have more than
+    a handful of observations. NaN when every value is identical.
+    """
+    reference = np.asarray(reference, dtype=float)
+    other = np.asarray(other, dtype=float)
+    if len(set(reference.tolist()) | set(other.tolist())) == 1:
+        return float("nan")
+    n1, n2 = len(reference), len(other)
+    ranks = _rankdata(np.concatenate([reference, other]))
+    u = float(ranks[:n1].sum() - n1 * (n1 + 1) / 2)
+    mu = n1 * n2 / 2
+    counts = Counter(np.concatenate([reference, other]).tolist())
+    tie = sum(count ** 3 - count for count in counts.values())
+    n = n1 + n2
+    variance = n1 * n2 / 12 * ((n + 1) - tie / (n * (n - 1)))
+    if variance <= 0:
+        return float("nan")
+    z = 0.0 if u == mu else (u - mu - math.copysign(0.5, u - mu)) / math.sqrt(variance)
+    return float(min(1.0, 2 * _norm_sf(abs(z))))
+
+
+def fisher_exact_pvalue(table):
+    """Two-sided Fisher exact p-value of a 2 by 2 table of counts."""
+    a, b = int(table[0][0]), int(table[0][1])
+    c, d = int(table[1][0]), int(table[1][1])
+    row1, row2, col1 = a + b, c + d, a + c
+    total = row1 + row2
+    low, high = max(0, col1 - row2), min(col1, row1)
+
+    def probability(k):
+        return (math.comb(row1, k) * math.comb(row2, col1 - k)
+                / math.comb(total, col1))
+
+    observed = probability(a)
+    total_p = sum(probability(k) for k in range(low, high + 1)
+                  if probability(k) <= observed * (1 + 1e-8))
+    return float(min(1.0, total_p))
+
+
 def mann_whitney_p(reference, other):
     """Two-sided p-value, or NaN when all values are identical (test undefined)."""
-    if len(set(reference) | set(other)) == 1:
-        return float("nan")
-    return float(mannwhitneyu(reference, other, alternative="two-sided").pvalue)
+    return mannwhitneyu_pvalue(reference, other)
 
 
 def print_tables(names, data):
@@ -78,7 +142,7 @@ def print_tables(names, data):
         effect = a12(data[reference]["nodes"], data[name]["nodes"])
         table = [[data[reference]["success"].sum(), (1 - data[reference]["success"]).sum()],
                  [data[name]["success"].sum(), (1 - data[name]["success"]).sum()]]
-        p_success = float(fisher_exact(table)[1])
+        p_success = fisher_exact_pvalue(table)
         print(f"{name:11s} {raw:8.4f} {corrected:8.4f} {effect:6.2f} {p_success:8.4f}")
         lines.append((name, raw, corrected, effect, p_success))
     with open(f"{FOLDER}/statistical_tests.csv", "w", encoding="utf-8") as file:
@@ -125,7 +189,8 @@ def make_figures(names, data):
     ax.set_ylabel("Mask error of the best individual (symlog)")
     ax.set_title("Convergence: median and quartiles over seeds")
     ax.grid(True, which="both", alpha=0.3)
-    ax.legend()
+    if ax.get_legend_handles_labels()[0]:
+        ax.legend()
     fig.tight_layout()
     fig.savefig(f"{FOLDER}/fig_convergence.png", dpi=150)
 

@@ -19,7 +19,7 @@ Python 3.10+.
 pip install -r requirements.txt
 python run_evolution.py --seed 42            # one evolution, figures in results/single_run/
 python run_heritage.py --no-show             # Piste 1: archive masks, E24, spectrogram
-python -m pytest                             # 34 tests, about 15 s
+python -m pytest                             # 35 tests, about 15 s
 ```
 
 ## Layout
