@@ -1,0 +1,8 @@
+seed: 43
+snapped_error: 0.279992
+error: 0.000000
+dense_error: 0.000000
+evolved_dense_error: 0.156953
+meets_mask: True
+A: SERIES(PARALLEL(L(0.56), SERIES(L(8.2), C(2.2e-06))), SERIES(PARALLEL(L(4.7), C(2.2e-06)), C(5.1e-08)))
+B: PARALLEL(C(3.9e-09), L(6.8))

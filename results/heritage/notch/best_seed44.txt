@@ -1,0 +1,4 @@
+mask: notch_heritage | Rs: 600 ohm | RL: 10000 ohm
+fitness: 0.400 | error: 0.000 | nodes: 4
+A: PARALLEL(C(1.4509018e-06), L(6.9722165))
+B: R(192946.41)

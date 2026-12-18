@@ -1,0 +1,4 @@
+mask: notch_heritage | Rs: 600 ohm | RL: 10000 ohm
+fitness: 29.200 | error: 29.000 | nodes: 2
+A: R(427.22939)
+B: R(53235.941)

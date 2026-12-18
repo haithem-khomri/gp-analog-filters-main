@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+*.pkl
+.venv/
+.ipynb_checkpoints/
+results/single_run/

@@ -1,0 +1,8 @@
+seed: 44
+snapped_error: 0.000000
+error: 0.000000
+dense_error: 0.000000
+evolved_dense_error: 0.000000
+meets_mask: True
+A: PARALLEL(C(1.5e-06), L(6.8))
+B: R(200000)

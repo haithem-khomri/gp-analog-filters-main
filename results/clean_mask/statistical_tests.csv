@@ -1,0 +1,5 @@
+config,p_nodes_raw,p_nodes_bonferroni,A12_nodes,p_success_fisher
+RLC_p3,0.76418,1.00000,0.465,1.00000
+RLC_p5,0.76418,1.00000,0.465,0.47368
+RLC_pen0,0.00012,0.00050,0.005,1.00000
+RLC_pen0.5,0.54280,1.00000,0.555,1.00000

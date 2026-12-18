@@ -1,0 +1,13 @@
+Piste 1 — frugal analog filters for oral archives
+voice source: synthesised formant vowels (rights-clear, seeded)
+speech seed: 43 | audio circuit: E24
+speech E24 meets test grid: True (error 0.0000, dense 0.0000)
+notch seed: 44 | audio circuit: E24
+notch E24 meets test grid: True (error 0.0000, dense 0.0000)
+speech si_sdr_degraded_db: 0.3035
+speech si_sdr_restored_db: -0.5976
+speech stoi_degraded: 0.8968
+speech stoi_restored: 0.9605
+speech hum_rejection_db: 36.0025
+speech hiss_rejection_db: 10.5996
+notch hum_rejection_db: 30.5005
